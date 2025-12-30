@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-light: #3d5a80;
+            --secondary: #98c1d9;
+            --accent: #ee6c4d;
+            --light: #e0fbfc;
+            --dark: #293241;
+            --success: #2a9d8f;
+            --warning: #e9c46a;
+            --danger: #e76f51;
+            --gray-light: #f8f9fa;
+            --gray: #6c757d;
+            --white: #ffffff;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .messages-container {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .page-title {
+            font-size: 2.2rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+        }
+        .page-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .messages-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .messages-table th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border: none;
+        }
+
+        .messages-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            vertical-align: middle;
+        }
+
+        .messages-table tr {
+            transition: all 0.2s ease;
+        }
+
+        .messages-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .messages-table tr:hover {
+            background-color: rgba(0, 51, 102, 0.03);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-read {
+            background: rgba(42, 157, 143, 0.15);
+            color: var(--success);
+        }
+
+        .status-unread {
+            background: rgba(231, 111, 81, 0.15);
+            color: var(--danger);
+        }
+
+        .btn-open {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-open:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 51, 102, 0.2);
+            color: white;
+        }
+
+        /* Language Selector */
+        .language-selector {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+        .lang-btn {
+            background: var(--gray-light);
+            border: none;
+            padding: 8px 20px;
+            margin: 0 5px;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .lang-btn:hover:not(.active) {
+            background: var(--secondary);
+        }
+
+        /* Header */
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .messages-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .language-selector {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'users:dashboard' %}" data-fr="LEE HOTEL" data-en="LEE HOTEL" data-zh="LEE HOTEL">LEE HOTEL</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:dashboard' %}" data-fr="Tableau de bord" data-en="Dashboard" data-zh="仪表板">Tableau de bord</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="language-selector">
+            <button class="lang-btn active" data-lang="fr">Français</button>
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+
+        <h1 class="page-title" data-fr="Messages reçus" data-en="Received Messages" data-zh="收到的消息">
+            Messages reçus
+        </h1>
+
+        <div class="messages-container">
+            {% if messages %}
+            <div class="table-responsive">
+                <table class="messages-table">
+                    <thead>
+                        <tr>
+                            <th data-fr="Nom" data-en="Name" data-zh="姓名">Nom</th>
+                            <th data-fr="Email" data-en="Email" data-zh="电子邮件">Email</th>
+                            <th data-fr="Sujet" data-en="Subject" data-zh="主题">Sujet</th>
+                            <th data-fr="Date" data-en="Date" data-zh="日期">Date</th>
+                            <th data-fr="Statut" data-en="Status" data-zh="状态">Statut</th>
+                            <th data-fr="Action" data-en="Action" data-zh="操作">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in messages %}
+                        <tr>
+                            <td>{{ m.nom }}</td>
+                            <td>{{ m.email }}</td>
+                            <td>{{ m.sujet }}</td>
+                            <td>{{ m.date|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if m.lu %}
+                                <span class="status-badge status-read" data-fr="✔️ Lu" data-en="✔️ Read" data-zh="✔️ 已读">✔️ Lu</span>
+                                {% else %}
+                                <span class="status-badge status-unread" data-fr="🔴 Non lu" data-en="🔴 Unread" data-zh="🔴 未读">🔴 Non lu</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'site_web:lire_message' m.id %}" class="btn-open" data-fr="Ouvrir" data-en="Open" data-zh="打开">Ouvrir</a>
+                                
+                                <form action="{% url 'site_web:delete_message' m.id %}" method="post" style="display:inline;" onsubmit="return confirm('Voulez-vous vraiment supprimer ce message ?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm" data-fr="Supprimer" data-en="Delete" data-zh="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3 data-fr="Aucun message" data-en="No messages" data-zh="暂无消息">Aucun message</h3>
+                <p data-fr="Vous n'avez reçu aucun message pour le moment." data-en="You haven't received any messages yet." data-zh="您目前没有收到任何消息。">
+                    Vous n'avez reçu aucun message pour le moment.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if messages.has_other_pages %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if messages.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ messages.previous_page_number }}" data-fr="Précédent" data-en="Previous" data-zh="上一页">Précédent</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link" data-fr="Précédent" data-en="Previous" data-zh="上一页">Précédent</span>
+                </li>
+                {% endif %}
+                
+                {% for i in messages.paginator.page_range %}
+                    {% if messages.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if messages.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ messages.next_page_number }}" data-fr="Suivant" data-en="Next" data-zh="下一页">Suivant</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link" data-fr="Suivant" data-en="Next" data-zh="下一页">Suivant</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const langButtons = document.querySelectorAll('.lang-btn');
+            
+            langButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    langButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Get selected language
+                    const selectedLang = this.getAttribute('data-lang');
+                    
+                    // Update all elements with data attributes
+                    document.querySelectorAll('[data-fr]').forEach(element => {
+                        if (element.getAttribute(`data-${selectedLang}`)) {
+                            element.textContent = element.getAttribute(`data-${selectedLang}`);
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

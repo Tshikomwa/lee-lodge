@@ -1,0 +1,34 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+<div class="detail-page">
+
+    <h2 class="page-title">🧾 Détail de la location</h2>
+
+    <div class="card detail-card">
+        <div class="card-body">
+            <p><strong>Client :</strong> {{ location.client }}</p>
+            <p><strong>Chambre :</strong> #{{ location.chambre.numero }}</p>
+            <p><strong>Type :</strong> {{ location.type_location }}</p>
+            <p><strong>Date entrée :</strong> {{ location.date_entree|date:"d/m/Y" }}</p>
+            <p>
+                <strong>Date sortie :</strong>
+                {% if location.date_sortie %}
+                    {{ location.date_sortie|date:"d/m/Y" }}
+                {% else %}
+                    <span class="text-muted">En cours</span>
+                {% endif %}
+            </p>
+            <p><strong>Montant :</strong> {{ location.montant }} $</p>
+
+            <div class="mt-4">
+                <a href="{% url 'gestion_hotel:facture' location.id %}" class="btn btn-success">🧾 Facture</a>
+                <a href="{% url 'gestion_hotel:location_edit' location.id %}" class="btn btn-warning">✏️ Modifier</a>
+                <a href="{% url 'gestion_hotel:location_delete' location.id %}" class="btn btn-danger">🗑️ Supprimer</a>
+                <a href="{% url 'gestion_hotel:liste_locations' %}" class="btn btn-secondary">⬅ Retour</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

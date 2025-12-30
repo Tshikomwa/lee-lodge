@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+
+    <!-- ================= TITRE ================= -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <h4>📋 Liste des Achats</h4>
+        <a href="{% url 'gestion_terrasse:achat_create' %}" class="btn btn-success">
+            ➕ Nouvel Achat
+        </a>
+    </div>
+
+    <!-- ================= ALERTES STOCK ================= -->
+    {% if alertes_stock %}
+        <div class="alert alert-warning">
+            <h6 class="fw-bold mb-2">🧠 Alertes stock bas</h6>
+            <ul class="mb-0">
+                {% for alerte in alertes_stock %}
+                    <li>
+                        <strong class="text-uppercase text-primary">
+                            {{ alerte.produit }}
+                        </strong> —
+                        Stock : 
+                        <span class="{% if alerte.stock <= 5 %}text-danger{% else %}text-warning{% endif %}">
+                            {{ alerte.stock }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <!-- ================= FILTRES ================= -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label">🔍 Produit</label>
+                    <input type="text" name="q" value="{{ request.GET.q }}"
+                           class="form-control" placeholder="Nom du produit">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">📆 Date début</label>
+                    <input type="date" name="date_debut" value="{{ request.GET.date_debut }}"
+                           class="form-control">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">📆 Date fin</label>
+                    <input type="date" name="date_fin" value="{{ request.GET.date_fin }}"
+                           class="form-control">
+                </div>
+
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-primary">🔎 Filtrer</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= STATISTIQUES ================= -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total achats</h6>
+                    <h4 class="text-success">{{ total_achats }} FC</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Moyenne</h6>
+                    <h4 class="text-primary">{{ moyenne_achats }} FC</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Nombre achats</h6>
+                    <h4>{{ nombre_achats }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Produits en alerte</h6>
+                    <h4 class="text-danger">{{ alertes_stock|length }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ================= TABLEAU MENSUEL ================= -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h6 class="mb-3">📆 Tableau mensuel détaillé</h6>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mois</th>
+                            <th class="text-center">Quantité totale</th>
+                            <th class="text-end">Montant total (FC)</th>
+                            <th class="text-center">Nb achats</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in tableau_mensuel %}
+                        <tr>
+                            <td>{{ row.mois }}</td>
+                            <td class="text-center">{{ row.quantite }}</td>
+                            <td class="text-end">{{ row.total }} FC</td>
+                            <td class="text-center">{{ row.nombre }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                Aucune donnée mensuelle
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= TABLEAU ACHATS ================= -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Produit</th>
+                            <th class="text-center">Qté</th>
+                            <th class="text-end">PU</th>
+                            {% if user.role in "Gestionnaire_principal,Administrateur_IT,Directeur" %}
+                            <th class="text-center">Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for achat in achats %}
+                        <tr>
+                            <td>{{ achat.date|date:"d/m/Y" }}</td>
+                            <td class="text-uppercase fw-semibold text-primary">
+                                {{ achat.produit }}
+                            </td>
+                            <td class="text-center">{{ achat.quantite }}</td>
+                            <td class="text-end">{{ achat.prix_achat_unitaire }} FC</td>
+                            {% if user.role in "Gestionnaire_principal,Administrateur_IT,Directeur" %}
+                            <td class="text-center">
+                                <a href="{% url 'gestion_terrasse:achat_detail' achat.pk %}"
+                                   class="btn btn-sm btn-outline-primary">👁️</a>
+                                <form method="post"
+                                      action="{% url 'gestion_terrasse:achat_delete' achat.pk %}"
+                                      class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Supprimer cet achat ?');">
+                                        🗑️
+                                    </button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Aucun achat trouvé
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= CHART JS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('achatMensuelChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                data: {{ chart_data|safe }},
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+
+{% endblock %}
+

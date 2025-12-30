@@ -1,0 +1,169 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+
+<div class="locations-page">
+
+    <!-- TITRE -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h2 class="page-title">📄 Liste des locations</h2>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table class="table locations-table align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>Chambre</th>
+                    <th>Type</th>
+                    <th>Date entrée</th>
+                    <th>Date sortie</th>
+                    <th>Montant</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for location in locations %}
+                <tr>
+                    <td>{{ location.date_entree|date:"d/m/Y" }}</td>
+                    <td>
+                        <strong>{{ location.nom_client }}</strong>
+                    </td>
+                    <td>#{{ location.chambre.numero }}</td>
+                    <td>
+                        {% if location.type_location == "Repos/Pause" %}
+                            <span class="badge type pause">Pause</span>
+                        {% else %}
+                            <span class="badge type jour">24h</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ location.date_entree|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if location.date_sortie %}
+                            {{ location.date_sortie|date:"d/m/Y" }}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ location.montant }} $</strong>
+                    </td>
+                    <td class="text-center action-btns">
+                        <a href="{% url 'gestion_hotel:location_detail' location.id %}" class="btn btn-sm btn-outline-info">
+                            👁️
+                        </a>
+                        <a href="{% url 'gestion_hotel:location_edit' location.id %}" class="btn btn-sm btn-outline-warning">
+                            ✏️
+                        </a>
+                        <a href="{% url 'gestion_hotel:location_delete' location.id %}" class="btn btn-sm btn-outline-danger">
+                            🗑️
+                        </a>
+                        <a href="{% url 'gestion_hotel:facture' location.id %}" class="btn btn-sm btn-outline-success">
+                            🧾
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        Aucune location enregistrée
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- STYLES SPÉCIFIQUES -->
+<style>
+/* PAGE */
+.locations-page {
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+/* TITRE */
+.page-title {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* TABLE */
+.locations-table {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.locations-table thead {
+    background: linear-gradient(to right, var(--primary), #004080);
+    color: white;
+}
+
+.locations-table th {
+    padding: 14px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.locations-table td {
+    padding: 14px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.locations-table tbody tr:hover {
+    background: rgba(0, 51, 102, 0.05);
+}
+
+/* TYPE LOCATION */
+.type {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.type.pause {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.type.jour {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+/* ACTIONS */
+.action-btns a {
+    margin: 2px;
+    border-radius: 8px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 1.4rem;
+    }
+
+    .action-btns a {
+        display: inline-block;
+        margin-bottom: 4px;
+    }
+}
+
+@media (max-width: 576px) {
+    .locations-table th,
+    .locations-table td {
+        font-size: 0.85rem;
+        padding: 10px;
+    }
+}
+</style>
+
+{% endblock %}

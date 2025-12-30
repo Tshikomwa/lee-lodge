@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Système d'administration LEE HOTEL">
+    <title>LEE HOTEL - Administration</title>
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #e63946;
+            --accent-color: #98c1d9;
+            --light-color: #f1f5f9;
+            --dark-color: #293241;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            --card-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--primary-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform var(--transition-speed) ease-in-out;
+        }
+
+        .logo-container {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,.15);
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: auto;
+            background: rgba(255,255,255,.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .sidebar-title {
+            font-weight: 700;
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 15px 0;
+            margin: 0;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,.85);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            border-radius: 8px;
+            text-decoration: none;
+            margin: 5px 10px;
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        .nav-link i {
+            width: 25px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,.25);
+            color: #fff;
+        }
+
+        .content-area {
+            margin-left: 260px;
+            padding: 40px 30px;
+            width: 100%;
+            transition: margin-left var(--transition-speed);
+        }
+
+        .main-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 15px 5px;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            margin-bottom: 10px;
+        }
+
+        .user-email {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .user-email i {
+            margin-right: 6px;
+        }
+
+        .user-role {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .content-area {
+                margin-left: 0;
+            }
+        }
+
+        /* Headings */
+        h1 {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        p {
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        hr {
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Toggle mobile menu -->
+<button class="btn btn-primary d-lg-none position-fixed top-0 end-0 m-3 shadow" id="menuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="logo-container">
+            <div class="logo">
+                <i class="fas fa-hotel"></i>
+            </div>
+            <div class="sidebar-title">LEE HOTEL</div>
+            <small>Administration</small>
+        </div>
+
+        <ul class="nav-menu">
+            {% if user.is_authenticated %}
+            <li class="user-info">
+                <span class="nav-link user-email">
+                    <i class="fas fa-user"></i>
+                    {{ user.email }}
+                </span>
+                <small class="user-role">{{ user.get_role_display }}</small>
+            </li>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <div class="alert alert-success text-center">
+                    <i class="fas fa-check-circle"></i>
+                    Vous êtes déjà connecté.
+                    <br>
+                </div>
+            {% else %}
+                <!-- formulaire de connexion -->
+            {% endif %}
+
+
+            <li>
+                <a href="{% url 'profiles:phone_login' %}" class="nav-link">
+                    <i class="fas fa-phone"></i> Connexion par numéro
+                </a>
+            </li>
+
+            {% if user.role in "Administrateur_IT,Directeur,Gestionnaire_principal,Gestionnaire_hotel,Gestionnaire_restaurant"|cut:"," %}
+                <li>
+                    <a href="{% url 'gestion_hotel:liste_chambres' %}" class="nav-link">
+                        <i class="fas fa-bed"></i> Gestion hôtel
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'gestion_terrasse:achat_list' %}" class="nav-link">
+                        <i class="fas fa-bed"></i> Gestion Terrasse
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'gestion_restaurant:vente_list' %}" class="nav-link">
+                        <i class="fas fa-bed"></i> Gestion Restaurant
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'profiles:profile_list' %}" class="nav-link">
+                        <i class="fas fa-users"></i> Profils existants
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'profiles:phone_login' %}" class="nav-link">
+                        <i class="fas fa-user-circle me-1"></i>
+                        Connexion au profil
+                    </a>
+                </li>
+            {% endif %}
+            {% if user.role in "Administrateur_IT" %}
+                <li>
+                    <a href="{% url 'users:user_list' %}" class="nav-link">
+                        <i class="fas fa-users-cog"></i> Utilisateurs
+                    </a>
+                </li>
+                                <li>
+                    <a href="{% url 'users:register' %}" class="nav-link">
+                        <i class="fas fa-user-plus"></i> Nouvel utilisateur
+                    </a>
+                </li>
+            {% endif %}
+
+            {% if not user.is_authenticated %}
+                <li>
+                    <a href="{% url 'users:login' %}" class="nav-link">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </a>
+                </li>
+
+            {% else %}
+                <li>
+                    <a href="{% url 'users:logout' %}" class="nav-link">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </li>
+            {% endif %}
+
+            <li>
+                <a href="{% if user.is_authenticated %}{% url 'users:dashboard' %}{% else %}{% url 'site_web:home' %}{% endif %}"
+                   class="nav-link">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Content -->
+    <main class="content-area">
+        {% if page_title %}
+            <h1>{{ page_title }}</h1>
+            {% if page_subtitle %}
+                <p>{{ page_subtitle }}</p>
+            {% endif %}
+            <hr>
+        {% endif %}
+
+        <div class="main-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById("menuToggle").onclick = function () {
+        document.getElementById("sidebar").classList.toggle("mobile-open");
+    }
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

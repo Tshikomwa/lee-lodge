@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📋 Détails de la Commande</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <strong>Produit :</strong>
+                    <span class="text-primary text-uppercase fw-semibold">
+                        {{ commande.produit.produit }}
+                    </span>
+                </li>
+                <li class="list-group-item">
+                    <strong>Quantité :</strong> {{ commande.quantite }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Status :</strong>
+                    {% if commande.archived %}
+                        <span class="badge bg-secondary">Archivée</span>
+                    {% else %}
+                        <span class="badge bg-success">Active</span>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <a href="{% url 'gestion_terrasse:commande_list' %}" class="btn btn-secondary mt-4">
+                ↩️ Retour
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    /* Produit en majuscule et bleu */
+    .text-primary.text-uppercase {
+        font-weight: 600;
+    }
+
+    /* Mobile-friendly */
+    @media (max-width: 576px) {
+        .btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+

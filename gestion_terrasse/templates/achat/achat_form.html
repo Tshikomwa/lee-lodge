@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-12">
+
+            <div class="card shadow-sm border-0">
+                <!-- HEADER -->
+                <div class="card-header bg-success text-white text-center">
+                    <h5 class="mb-0">➕ Créer un Achat</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- MESSAGES -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- FORMULAIRE -->
+                    <form method="post" id="achatForm" novalidate>
+                        {% csrf_token %}
+                        <div class="row">
+                            {% for field in form %}
+                                <div class="col-md-6 col-12 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <div class="text-danger small">
+                                            {{ field.errors|striptags }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- ACTIONS -->
+                        <div class="d-flex justify-content-center gap-3 mt-4">
+                            <button type="submit" class="btn btn-success px-4">
+                                💾 Enregistrer
+                            </button>
+                            <a href="{% url 'gestion_terrasse:achat_list' %}" 
+                               class="btn btn-outline-secondary px-4">
+                                ↩️ Annuler
+                            </a>
+                        </div>
+
+                        <!-- DARK MODE -->
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-sm btn-dark" onclick="toggleDarkMode()">
+                                🌙 Mode sombre
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================== SCRIPTS ================== -->
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const prixCasier = document.getElementById("id_prix_achat_par_casier");
+    const quantite = document.getElementById("id_quantite");
+    const produit = document.getElementById("id_produit");
+
+    const prixUnitaire = document.getElementById("prixUnitaire");
+    const totalAchat = document.getElementById("totalAchat");
+    const form = document.getElementById("achatForm");
+
+    // PRODUIT EN MAJUSCULE ET BLEU
+    produit?.addEventListener("input", function () {
+        this.value = this.value.toUpperCase();
+    });
+
+
+    // VALIDATION JS
+    form.addEventListener("submit", function (e) {
+        if (!prixCasier.value || !quantite.value || !produit.value) {
+            e.preventDefault();
+            alert("Veuillez remplir tous les champs obligatoires.");
+        }
+    });
+
+    // DARK MODE
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        localStorage.setItem(
+            "dark-mode",
+            document.body.classList.contains("dark-mode")
+        );
+    }
+
+    if (localStorage.getItem("dark-mode") === "true") {
+        document.body.classList.add("dark-mode");
+    }
+</script>
+
+<!-- ================== STYLES ================== -->
+<style>
+    /* PRODUIT BLEU + MAJUSCULE */
+    #id_produit {
+        text-transform: uppercase;
+        color: #0d6efd;
+        font-weight: 600;
+    }
+
+    /* DARK MODE */
+    .dark-mode {
+        background-color: #121212;
+        color: #e0e0e0;
+    }
+
+    .dark-mode .card {
+        background-color: #1e1e1e;
+        color: #e0e0e0;
+    }
+
+    .dark-mode .form-control {
+        background-color: #2a2a2a;
+        color: #fff;
+        border-color: #444;
+    }
+
+    .dark-mode .alert-info {
+        background-color: #1c3d5a;
+        color: #fff;
+    }
+</style>
+
+{% endblock %}
+

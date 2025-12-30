@@ -1,0 +1,37 @@
+{% extends "base_resto.html" %}
+
+{% block title %}Supprimer vente{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center">
+
+                <h3 class="text-danger mb-4">
+                    <i class="fas fa-exclamation-triangle"></i> Confirmation de suppression
+                </h3>
+
+                <p>Voulez-vous vraiment supprimer cette vente ?</p>
+                <p class="fw-bold">
+                    {{ vente.nom_client }} - {{ vente.article }}
+                </p>
+
+                <form method="post" class="d-flex justify-content-center gap-2 mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Oui, supprimer
+                    </button>
+                    <a href="{% url 'gestion_restaurant:vente_list' %}" class="btn btn-light">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

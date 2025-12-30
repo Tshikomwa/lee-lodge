@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">⚠️ Confirmer la suppression de la vente</h5>
+        </div>
+        <div class="card-body">
+            <p>
+                Voulez-vous vraiment supprimer la vente de 
+                <strong class="text-primary text-uppercase">{{ vente.produit.produit }}</strong> ?
+            </p>
+
+            <form method="post" class="d-flex flex-column flex-md-row gap-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger px-4">Supprimer</button>
+                <a href="{% url 'gestion_terrasse:vente_list' %}" class="btn btn-secondary px-4">Annuler</a>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    .text-primary.text-uppercase {
+        font-weight: 600;
+    }
+
+    @media (max-width: 576px) {
+        .d-flex.flex-md-row {
+            flex-direction: column !important;
+        }
+        .d-flex.flex-md-row .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+
+
+
+
+

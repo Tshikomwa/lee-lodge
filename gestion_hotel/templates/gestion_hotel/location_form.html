@@ -1,0 +1,144 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+<div class="form-page">
+
+    <h2 class="mb-4 page-title">
+        🏨 {% if edit %}Modifier la location{% else %}Nouvelle location{% endif %}
+    </h2>
+
+    <div class="card p-4 shadow-sm form-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- CHAMPS DU FORMULAIRE LOCATION -->
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="form-text text-muted">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <!-- BOUTONS -->
+            <div class="form-actions mt-4">
+                <button type="submit" class="btn btn-primary">
+                    💾 Enregistrer la location
+                </button>
+
+                <a href="#" class="btn btn-secondary">
+                    ❌ Annuler
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- STYLES -->
+<style>
+.page-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    text-align: center;
+}
+
+/* CARD */
+.form-card {
+    max-width: 700px;
+    margin: auto;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* FORM INPUTS */
+form input,
+form select,
+form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(0,51,102,0.12);
+}
+
+/* BOUTONS */
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.form-actions .btn {
+    min-width: 180px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: #04113d;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #7b95dc;
+}
+
+.btn-secondary {
+    background-color: #aaa;
+    color: #e70e0e;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-secondary:hover {
+    background-color: #7b95dc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 576px) {
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+
+/* ERREURS */
+.text-danger {
+    font-size: 0.85rem;
+}
+</style>
+
+{% endblock %}

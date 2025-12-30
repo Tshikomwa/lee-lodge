@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <h2 class="fw-bold text-dark">📋 Liste des Commandes</h2>
+        <a href="{% url 'gestion_terrasse:commande_create' %}" class="btn btn-success shadow-sm">
+            ➕ Nouveau Bon de Commande
+        </a>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- EXPORTS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">
+            📤 Export des commandes
+        </div>
+        <div class="card-body d-flex flex-wrap gap-3">
+
+            <div class="export-box">
+                <span class="fw-semibold">Toutes les commandes</span>
+                <div class="btn-group btn-group-sm">
+                    {% if user.role in "Gestionnaire_terrasse,Gestionnaire_restaurant,Gestionnaire_hotel,Gestionnaire_principal,Administrateur_IT,Directeur" %}
+                    <a href="{% url 'gestion_terrasse:export_commandes_excel' %}"
+                       class="btn btn-outline-success"
+                       title="Exporter en Excel">
+                        📊
+                    </a>
+                    <a href="{% url 'gestion_terrasse:export_commandes_pdf' %}"
+                       class="btn btn-outline-danger"
+                       title="Exporter en PDF">
+                        📄
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm">
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark sticky-top">
+                    <tr>
+                        <th>Produit</th>
+                        <th class="text-center">Qté</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for commande in commandes %}
+                    <tr>
+                        <td class="fw-semibold text-primary text-uppercase">
+                            {{ commande.produit.produit }}
+                        </td>
+                        <td class="text-center fw-bold">
+                            {{ commande.quantite }}
+                        </td>
+
+                        <!-- ACTIONS ICONES -->
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{% url 'gestion_terrasse:commande_detail' commande.pk %}"
+                                   class="btn btn-outline-primary btn-icon"
+                                   title="Détails">
+                                    👁
+                                </a>
+
+                                <form action="{% url 'gestion_terrasse:commande_delete' commande.pk %}"
+                                      method="post">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-icon"
+                                            title="Supprimer"
+                                            onclick="return confirm('Confirmer la suppression de cette commande ?');">
+                                        🗑
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            Aucune commande trouvée
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    /* Scroll horizontal & vertical */
+    .table-wrapper {
+        max-height: 70vh;
+        overflow-y: auto;
+        overflow-x: auto;
+    }
+
+    thead th {
+        white-space: nowrap;
+    }
+
+    /* Boutons icônes actions */
+    .btn-icon {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    /* Export box */
+    .export-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8f9fa;
+        padding: 8px 12px;
+        border-radius: 6px;
+    }
+
+    /* Mobile */
+    @media (max-width: 576px) {
+        table {
+            font-size: 0.85rem;
+        }
+
+        .export-box {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+<div class="form-page">
+
+    <h2 class="mb-4 page-title">
+        ➕ {% if edit %}Modifier la chambre{% else %}Nouvelle chambre{% endif %}
+    </h2>
+
+    <div class="card p-4 shadow-sm form-card">
+
+        <!-- ⚠️ FORM OBLIGATOIRE -->
+        <form method="post" class="hotel-form">
+            {% csrf_token %}
+
+            <!-- CHAMPS -->
+            {% for field in form %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="form-text text-muted">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <!-- ✅ BOUTONS (OBLIGATOIRES DANS LE FORM) -->
+            <div class="form-actions mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+
+                <a href="{% url 'gestion_hotel:liste_chambres' %}"
+                   class="btn btn-secondary">
+                    ❌ Annuler
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- STYLES SPÉCIFIQUES -->
+<style>
+/* TITRE */
+.page-title {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* CARD */
+.form-card {
+    max-width: 700px;
+    margin: auto;
+    border-radius: 16px;
+    background: #fff;
+}
+
+/* FORM */
+.hotel-form input,
+.hotel-form select,
+.hotel-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 0.95rem;
+}
+
+.hotel-form input:focus,
+.hotel-form select:focus,
+.hotel-form textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(0,51,102,0.12);
+    outline: none;
+}
+
+/* ACTIONS */
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.form-actions .btn {
+    min-width: 160px;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 576px) {
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+
+{% endblock %}

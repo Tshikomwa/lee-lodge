@@ -1,0 +1,224 @@
+{% extends 'users/base.html' %}
+{% block content %}
+<style>
+    :root {
+        --primary: #003366;
+        --primary-light: #3d5a80;
+        --secondary: #98c1d9;
+        --accent: #ee6c4d;
+        --light: #e0fbfc;
+        --dark: #293241;
+        --success: #2a9d8f;
+        --warning: #e9c46a;
+        --danger: #e76f51;
+        --gray-light: #f8f9fa;
+        --gray: #6c757d;
+        --white: #ffffff;
+    }
+
+    .users-container {
+        background: var(--white);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        padding: 30px;
+        margin-top: 20px;
+    }
+
+    .page-title {
+        font-size: 2.2rem;
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 25px;
+        position: relative;
+        display: inline-block;
+    }
+    .page-title:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 2px;
+    }
+
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .users-table thead {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    }
+
+    .users-table th {
+        color: white;
+        padding: 18px 15px;
+        text-align: left;
+        font-weight: 600;
+        border: none;
+        font-size: 0.95rem;
+    }
+
+    .users-table td {
+        padding: 16px 15px;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        vertical-align: middle;
+    }
+
+    .role-badge {
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .gender-badge {
+        padding: 5px 10px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        background: rgba(0,0,0,0.05);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-edit {
+        background: var(--warning);
+        color: var(--dark);
+        border-radius: 8px;
+        padding: 8px 15px;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+
+    .btn-delete {
+        background: var(--danger);
+        color: white;
+        border-radius: 8px;
+        padding: 8px 15px;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+
+    .btn-add-user {
+        background: var(--success);
+        color: white;
+        border-radius: 50px;
+        padding: 12px 25px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .language-selector {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 20px;
+    }
+
+    .lang-btn {
+        background: var(--gray-light);
+        border: none;
+        padding: 8px 20px;
+        margin: 0 5px;
+        border-radius: 50px;
+        cursor: pointer;
+    }
+
+    .lang-btn.active {
+        background: var(--primary);
+        color: white;
+    }
+</style>
+
+<div class="container mb-5">
+    <div class="language-selector">
+        <button class="lang-btn active" data-lang="fr">Français</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+    </div>
+
+    <h1 class="page-title" data-fr="Gestion des utilisateurs" data-en="User Management" data-zh="用户管理">
+        Gestion des utilisateurs
+    </h1>
+
+    <div class="users-container">
+        <div class="header-actions">
+            <input type="text" class="search-input" placeholder="Rechercher un utilisateur..."
+                   data-fr-placeholder="Rechercher un utilisateur..."
+                   data-en-placeholder="Search for a user..."
+                   data-zh-placeholder="搜索用户...">
+
+            <a href="#" class="btn-add-user">
+                <i class="fas fa-user-plus"></i>
+                <span data-fr="Nouvel utilisateur" data-en="New User" data-zh="新用户">Nouvel utilisateur</span>
+            </a>
+        </div>
+
+        {% if users %}
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th data-fr="Nom complet" data-en="Full Name" data-zh="姓名">Nom complet</th>
+                    <th>Email</th>
+                    <th data-fr="Rôle" data-en="Role" data-zh="角色">Rôle</th>
+                    <th data-fr="Genre" data-en="Gender" data-zh="性别">Genre</th>
+                    <th data-fr="Téléphone" data-en="Phone" data-zh="电话">Téléphone</th>
+                    <th data-fr="Actions" data-en="Actions" data-zh="操作">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.prenom }} {{ u.nom }} {{ u.post_nom }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="role-badge">{{ u.role }}</span></td>
+                    <td><span class="gender-badge">{{ u.get_genre_display }}</span></td>
+                    <td>{{ u.telephone }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'users:edit_user' u.id %}" class="btn-edit">Modifier</a>
+                            <a href="{% url 'users:delete_user' u.id %}" class="btn-delete"
+                               onclick="return confirmDelete(event);">Supprimer</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>Aucun utilisateur enregistré.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function confirmDelete(event) {
+    event.preventDefault();
+    if (!confirm("Voulez-vous vraiment supprimer cet utilisateur ?")) return false;
+    const password = prompt("Veuillez entrer le mot de passe pour confirmer :");
+    if (password === "0816069861") {
+        window.location.href = event.currentTarget.href;
+    } else {
+        alert("Mot de passe incorrect.");
+    }
+    return false;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-12">
+
+            <div class="card shadow-sm border-0">
+                <!-- HEADER -->
+                <div class="card-header bg-danger text-white text-center">
+                    <h5 class="mb-0">⚠️ Confirmer la suppression</h5>
+                </div>
+
+                <div class="card-body text-center">
+
+                    <p class="mb-4">
+                        Voulez-vous vraiment supprimer la commande pour :<br>
+                        <strong class="text-primary text-uppercase">{{ commande.produit.produit }}</strong> ?
+                    </p>
+
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger px-4">
+                            🗑️ Supprimer
+                        </button>
+                        <a href="{% url 'gestion_terrasse:commande_list' %}" class="btn btn-secondary px-4">
+                            ↩️ Annuler
+                        </a>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    /* Texte du produit en majuscule et bleu */
+    .text-primary.text-uppercase {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    /* Mobile friendly */
+    @media (max-width: 576px) {
+        .btn {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+

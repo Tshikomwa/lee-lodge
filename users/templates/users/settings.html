@@ -1,0 +1,379 @@
+{% extends 'users/base.html' %}
+{% block content %}
+<style>
+    :root {
+        --primary-color: #003366;
+        --secondary-color: #e63946;
+        --accent-color: #98c1d9;
+        --light-color: #e0fbfc;
+        --dark-color: #293241;
+        --success-color: #2a9d8f;
+        --warning-color: #f4a261;
+        --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        --card-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        --text-color: #333;
+        --light-text: #777;
+        --lighter-gray: #f9f9f9;
+        --light-gray: #eee;
+        --medium-gray: #ddd;
+        --dark-gray: #555;
+    }
+    
+    body {
+        font-family: 'Montserrat', sans-serif;
+        color: var(--text-color);
+        background-color: var(--lighter-gray);
+    }
+    
+    .settings-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        padding: 30px;
+        margin-top: 20px;
+    }
+    
+    .profile-picture {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 20px;
+        border: 3px solid var(--light-gray);
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: var(--dark-gray);
+    }
+    
+    .btn-save {
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s;
+        border: none;
+    }
+    
+    .btn-save:hover {
+        background: linear-gradient(90deg, var(--primary-color), var(--dark-color));
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        color: white;
+    }
+    
+    .section-title {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        font-size: 1.2rem;
+    }
+    
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .page-title {
+        flex: 1;
+        min-width: 300px;
+    }
+    
+    .user-info-card {
+        display: flex;
+        align-items: center;
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: var(--card-shadow);
+        min-width: 300px;
+    }
+    
+    .form-control {
+        border: 2px solid var(--light-gray);
+        border-radius: 8px;
+        padding: 12px 15px;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+    }
+    
+    .alert {
+        border-radius: 8px;
+        border: none;
+        padding: 15px 20px;
+    }
+    
+    .alert-info {
+        background-color: rgba(152, 193, 217, 0.2);
+        color: var(--primary-color);
+        border-left: 4px solid var(--accent-color);
+    }
+    
+    /* Language Selector */
+    .language-selector {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 20px;
+        gap: 10px;
+    }
+
+    .lang-btn {
+        background: var(--light-color);
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 12px;
+    }
+
+    .lang-btn.active {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .lang-btn:hover:not(.active) {
+        background: var(--accent-color);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .settings-container {
+            padding: 20px;
+        }
+        
+        .header-container {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .user-info-card {
+            margin-top: 20px;
+            min-width: 100%;
+        }
+        
+        .page-title {
+            min-width: 100%;
+        }
+    }
+</style>
+
+<div class="main-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo">
+                <i class="fas fa-hotel fa-2x"></i>
+            </div>
+            <div class="sidebar-title" data-fr="LEE HOTEL" data-en="LEE HOTEL" data-zh="LEE 酒店">LEE HOTEL</div>
+            <div class="sidebar-subtitle" data-fr="Administration" data-en="Administration" data-zh="管理">Administration</div>
+        </div>
+           
+    <!-- Content Area -->
+    <div class="content-area">
+        <div class="language-selector">
+            <button class="lang-btn active" data-lang="fr">FR</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        
+        <!-- En-tête et info utilisateur alignés -->
+        <div class="header-container">
+            <div class="page-title">
+                <h1 class="text-primary" 
+                    data-fr="Paramètres du compte" 
+                    data-en="Account Settings" 
+                    data-zh="账户设置">
+                    Paramètres du compte
+                </h1>
+                <p class="text-muted"
+                   data-fr="Gérez vos informations personnelles et votre sécurité"
+                   data-en="Manage your personal information and security"
+                   data-zh="管理您的个人信息和安全">
+                    Gérez vos informations personnelles et votre sécurité
+                </p>
+            </div>
+            
+            <div class="user-info-card">
+                <div class="profile-picture d-flex align-items-center justify-content-center bg-primary text-white fs-4 fw-bold">
+                    {{ user.nom|first }}{% if user.post_nom %}{{ user.post_nom|first }}{% endif %}
+                </div>
+                <div class="ms-3">
+                    <div class="user-name fw-bold">{{ user.nom }} {{ user.post_nom }} {{ user.prenom }}</div>
+                    <div class="user-role text-muted small">{{ user.role }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire principal -->
+        <form method="post" action="{% url 'users:change_password' %}">
+            {% csrf_token %}
+            
+            <!-- Section informations personnelles -->
+            <div class="mb-5">
+                <h3 class="section-title"><i class="fas fa-info-circle me-2"></i>
+                    <span data-fr="Informations personnelles" data-en="Personal Information" data-zh="个人信息">Informations personnelles</span>
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" data-fr="Email" data-en="Email" data-zh="电子邮件">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" data-fr="Téléphone" data-en="Phone" data-zh="电话">Téléphone</label>
+                        <input type="tel" class="form-control" name="telephone" value="{{ user.telephone }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section sécurité -->
+            <div class="mb-5">
+                <h3 class="section-title"><i class="fas fa-lock me-2"></i>
+                    <span data-fr="Sécurité du compte" data-en="Account Security" data-zh="账户安全">Sécurité du compte</span>
+                </h3>
+                
+                <div class="mb-3 position-relative">
+                    <label class="form-label" data-fr="Mot de passe actuel" data-en="Current Password" data-zh="当前密码">Mot de passe actuel</label>
+                    <input type="password" class="form-control" name="old_password" required>
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                </div>
+                <div class="mb-3 position-relative">
+                    <label class="form-label" data-fr="Nouveau mot de passe" data-en="New Password" data-zh="新密码">Nouveau mot de passe</label>
+                    <input type="password" class="form-control" name="new_password1" required>
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                    <small class="text-muted" data-fr="Minimum 8 caractères" data-en="Minimum 8 characters" data-zh="最少8个字符">Minimum 8 caractères</small>
+                </div>
+                <div class="mb-3 position-relative">
+                    <label class="form-label" data-fr="Confirmation" data-en="Confirmation" data-zh="确认密码">Confirmation</label>
+                    <input type="password" class="form-control" name="new_password2" required>
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                </div>
+            </div>
+
+            <!-- Bouton de soumission -->
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-save btn-lg">
+                    <i class="fas fa-save me-2"></i>
+                    <span data-fr="Enregistrer" data-en="Save" data-zh="保存">Enregistrer</span>
+                </button>
+            </div>
+            <!-- Bouton de retour -->
+            <div class="text-center mt-3">
+                <a href="{% url 'users:dashboard' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    <span data-fr="Retour au tableau de bord" data-en="Back to Dashboard" data-zh="返回仪表板">Retour au tableau de bord</span>
+                </a>
+            </div>
+        </form>
+
+        <!-- Section admin (si applicable) -->
+        {% if user.role == 'Administrateur_IT' or user.role == 'Administrateur_IT' %}
+            <div class="mt-5 pt-4 border-top">
+                <h3 class="section-title"><i class="fas fa-user-shield me-2"></i>
+                    <span data-fr="Administration" data-en="Administration" data-zh="管理">Administration</span>
+                </h3>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <span data-fr="Réinitialisation des mots de passe utilisateurs" data-en="User password reset" data-zh="用户密码重置">Réinitialisation des mots de passe utilisateurs</span>
+                </div>
+                
+                <form method="post" action="{% url 'users:admin_reset_password' %}" class="row g-3 align-items-end">
+                    {% csrf_token %}
+                    <div class="col-md-8">
+                        <label class="form-label" data-fr="Email de l'utilisateur" data-en="User Email" data-zh="用户电子邮件">Email de l'utilisateur</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-save w-100">
+                            <i class="fas fa-sync-alt me-2"></i>
+                            <span data-fr="Réinitialiser" data-en="Reset" data-zh="重置">Réinitialiser</span>
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted" data-fr="Un nouveau mot de passe sera envoyé par email" data-en="A new password will be sent by email" data-zh="新密码将通过电子邮件发送">Un nouveau mot de passe sera envoyé par email</small>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Système de langue
+    document.addEventListener('DOMContentLoaded', function() {
+        const langButtons = document.querySelectorAll('.lang-btn');
+        
+        langButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                langButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Get selected language
+                const selectedLang = this.getAttribute('data-lang');
+                
+                // Update all elements with data attributes
+                document.querySelectorAll('[data-fr]').forEach(element => {
+                    if (element.getAttribute(`data-${selectedLang}`)) {
+                        element.textContent = element.getAttribute(`data-${selectedLang}`);
+                    }
+                });
+            });
+        });
+
+        // Basculer la visibilité du mot de passe
+        function togglePassword(icon) {
+            const input = icon.previousElementSibling;
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("fa-eye", "fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.replace("fa-eye-slash", "fa-eye");
+            }
+        }
+
+        // Prévisualisation de la photo de profil
+        document.getElementById('photo-upload')?.addEventListener('change', function(e) {
+            const file = this.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            const previewContainer = document.getElementById('profile-picture-preview');
+            
+            reader.onload = function(e) {
+                if (previewContainer.querySelector('img')) {
+                    previewContainer.querySelector('img').src = e.target.result;
+                } else {
+                    const newImg = document.createElement('img');
+                    newImg.src = e.target.result;
+                    newImg.className = 'profile-picture';
+                    newImg.alt = 'Photo de profil';
+                    previewContainer.innerHTML = '';
+                    previewContainer.appendChild(newImg);
+                }
+            }
+            
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+{% endblock %}

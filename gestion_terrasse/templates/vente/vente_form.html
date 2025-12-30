@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="mb-4">➕ Créer une Vente</h2>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ formset.management_form }}
+
+        <div class="table-responsive">
+            <table class="table table-bordered shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Catégorie</th>
+                        <th>Supprimer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for form in formset %}
+                    <tr>
+                        <td>{{ form.produit }}</td>
+                        <td>{{ form.quantite }}</td>
+                        <td>{{ form.categorie }}</td>
+                        <td>{{ form.DELETE }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+            <button type="submit" class="btn btn-success px-4">Enregistrer</button>
+            <a href="{% url 'gestion_terrasse:vente_list' %}" class="btn btn-secondary px-4">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<!-- ================== SCRIPT AJOUTER LIGNE ================== -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const formsetPrefix = "{{ formset.prefix }}"; // Vente
+    const totalForms = document.querySelector(`#id_${formsetPrefix}-TOTAL_FORMS`);
+    const tableBody = document.querySelector("table tbody");
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.textContent = "➕ Ajouter une ligne";
+    addBtn.className = "btn btn-primary mb-3";
+    tableBody.parentNode.parentNode.insertBefore(addBtn, tableBody.parentNode);
+
+    addBtn.addEventListener("click", function() {
+        const currentFormCount = parseInt(totalForms.value);
+        const emptyRow = tableBody.querySelector("tr").cloneNode(true);
+
+        emptyRow.querySelectorAll("input, select").forEach(function(input) {
+            const name = input.name.replace(/-\d+-/, `-${currentFormCount}-`);
+            const id = input.id.replace(/-\d+-/, `-${currentFormCount}-`);
+            input.name = name;
+            input.id = id;
+            if(input.type !== "hidden") input.value = "";
+            if(input.type === "checkbox") input.checked = false;
+        });
+
+        tableBody.appendChild(emptyRow);
+        totalForms.value = currentFormCount + 1;
+    });
+});
+</script>
+
+<!-- ================== STYLES ================== -->
+<style>
+    .table thead th {
+        vertical-align: middle;
+    }
+
+    @media (max-width: 576px) {
+        .d-flex.flex-md-row {
+            flex-direction: column !important;
+        }
+        .d-flex.flex-md-row .btn {
+            width: 100%;
+        }
+        table {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+{% endblock %}

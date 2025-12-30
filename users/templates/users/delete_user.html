@@ -1,0 +1,276 @@
+<!-- Modal de confirmation de suppression -->
+<!-- MODAL DE CONFIRMATION DE SUPPRESSION -->
+<div id="deleteModal" class="modal">
+
+    <div class="modal-overlay"></div>
+
+    <div class="modal-content">
+
+        <!-- HEADER -->
+        <div class="modal-header">
+            <div class="modal-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <div class="modal-title">
+                <h3 data-fr="Confirmer la suppression" data-en="Confirm Deletion">
+                    Confirmer la suppression
+                </h3>
+                <p class="modal-subtitle">
+                    Action irréversible
+                </p>
+            </div>
+
+            <button type="button" class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- BODY -->
+        <div class="modal-body">
+
+            <!-- USER PREVIEW -->
+            <div class="user-preview">
+                <div class="user-avatar-modal">
+                    <span id="deleteUserAvatar">U</span>
+                </div>
+                <div class="user-details">
+                    <h4 id="deleteUsername" class="user-name">Utilisateur</h4>
+                    <p id="deleteUserEmail" class="user-email">email@exemple.com</p>
+                    <span id="deleteUserRole" class="user-role-badge">Rôle</span>
+                </div>
+            </div>
+
+            <!-- WARNING -->
+            <div class="warning-section">
+                <div class="warning-header">
+                    <i class="fas fa-radiation-alt"></i>
+                    Avertissement important
+                </div>
+
+                <ul class="warning-list">
+                    <li><i class="fas fa-database"></i> Toutes les données seront supprimées</li>
+                    <li><i class="fas fa-history"></i> Historique définitivement perdu</li>
+                    <li><i class="fas fa-ban"></i> Action irréversible</li>
+                </ul>
+            </div>
+
+            <!-- CONFIRMATION -->
+            <label class="confirmation-label">
+                <input type="checkbox" id="confirmDeleteCheckbox">
+                <span class="checkmark"></span>
+                Je comprends les conséquences de cette suppression
+            </label>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="modal-footer">
+
+            <button type="button" class="btn btn-secondary" id="cancelDelete">
+                <i class="fas fa-times"></i> Annuler
+            </button>
+
+            <form method="POST" id="deleteForm">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger" id="confirmDelete" disabled>
+                    <i class="fas fa-trash"></i> Supprimer définitivement
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</div>
+
+
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+}
+
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+}
+
+.modal-content {
+    background: #fff;
+    width: 90%;
+    max-width: 500px;
+    margin: 5% auto;
+    border-radius: 18px;
+    overflow: hidden;
+    animation: fadeIn .3s ease;
+}
+
+.modal-header {
+    display: flex;
+    gap: 15px;
+    padding: 25px;
+    background: #ffecec;
+}
+
+.modal-icon {
+    width: 55px;
+    height: 55px;
+    background: #e76f51;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.modal-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.user-preview {
+    display: flex;
+    gap: 15px;
+    background: #e0fbfc;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.user-avatar-modal {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #003366;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.user-role-badge {
+    background: rgba(0,51,102,.1);
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: .8rem;
+}
+
+.warning-section {
+    background: rgba(231,111,81,.08);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.warning-list {
+    padding: 0;
+    margin: 10px 0 0;
+    list-style: none;
+}
+
+.warning-list li {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.confirmation-label {
+    display: flex;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.confirmation-label input {
+    display: none;
+}
+
+.checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #999;
+    border-radius: 4px;
+}
+
+.confirmation-label input:checked + .checkmark {
+    background: #e76f51;
+    border-color: #e76f51;
+}
+
+.modal-footer {
+    padding: 20px;
+    background: #f8f9fa;
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-danger {
+    background: #e76f51;
+    color: white;
+}
+
+.btn-secondary {
+    background: white;
+    border: 1px solid #ccc;
+}
+</style>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("deleteModal");
+    const form = document.getElementById("deleteForm");
+    const checkbox = document.getElementById("confirmDeleteCheckbox");
+    const submitBtn = document.getElementById("confirmDelete");
+
+    window.openDeleteModal = function (id, name, email, role, initials) {
+
+        document.getElementById("deleteUsername").textContent = name;
+        document.getElementById("deleteUserEmail").textContent = email;
+        document.getElementById("deleteUserRole").textContent = role;
+        document.getElementById("deleteUserAvatar").textContent = initials;
+
+        form.action = `/accounts/users/${id}/delete/`;
+
+        checkbox.checked = false;
+        submitBtn.disabled = true;
+
+        modal.style.display = "block";
+        document.body.style.overflow = "hidden";
+    };
+
+    function closeModal() {
+        modal.style.display = "none";
+        document.body.style.overflow = "auto";
+    }
+
+    document.getElementById("cancelDelete").onclick = closeModal;
+    document.querySelector(".modal-close").onclick = closeModal;
+    document.querySelector(".modal-overlay").onclick = closeModal;
+
+    checkbox.onchange = () => submitBtn.disabled = !checkbox.checked;
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeModal();
+    });
+});
+</script>

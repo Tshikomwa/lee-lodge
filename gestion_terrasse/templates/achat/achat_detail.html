@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <div class="card shadow-sm border-0">
+                
+                <!-- En-tête -->
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="mb-0">
+                        📦 Détails de l’Achat
+                    </h5>
+                </div>
+
+                <!-- Corps -->
+                <div class="card-body">
+
+                    <ul class="list-group list-group-flush">
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">📅 Date</span>
+                            <span>{{ achat.date }}</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">🧾 Produit</span>
+                            <span class="fw-bold">{{ achat.produit }}</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">📦 Quantité</span>
+                            <span>{{ achat.quantite }}</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">💰 Prix par casier</span>
+                            <span>{{ achat.prix_achat_par_casier }} FC</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">💵 Prix unitaire</span>
+                            <span>{{ achat.prix_achat_unitaire }} FC</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">⭐ Prix VIP</span>
+                            <span>{{ achat.prix_vip }} FC</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">🍽️ Prix Restaurant</span>
+                            <span>{{ achat.prix_restaurant }} FC</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-semibold text-muted">🏷️ Prix Standard</span>
+                            <span>{{ achat.prix_standard }} FC</span>
+                        </li>
+
+                    </ul>
+
+                    <!-- Bouton retour -->
+                    <div class="text-center mt-4">
+                        <a href="{% url 'gestion_terrasse:achat_list' %}" 
+                           class="btn btn-outline-secondary px-4">
+                            ↩️ Retour à la liste
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

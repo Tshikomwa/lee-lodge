@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="mb-4"><i class="fas fa-file-lines"></i> Liste des Bons de Commande Détails</h2>
+
+    {% if grouped_commandes %}
+        {% for commandes in grouped_commandes.values %}
+            <!-- On récupère le ticket_id depuis le premier élément -->
+            <h4 class="mt-4 text-primary">
+                📦 Bon de commande - Ticket : {{ commandes.0.ticket_id }}
+            </h4>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered shadow-sm mb-4">
+                    <thead class="table-dark">
+                        <tr>
+                            <th><i class="fas fa-cube"></i> Produit</th>
+                            <th class="text-center"><i class="fas fa-sort-numeric-up"></i> Quantité</th>
+                            <th><i class="fas fa-note-sticky"></i> Remarque</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in commandes %}
+                        <tr>
+                            <td class="text-uppercase text-primary fw-semibold">
+                                {{ c.produit.produit }}
+                            </td>
+                            <td class="text-center">{{ c.quantite }}</td>
+                            <td>{{ c.remarque|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle"></i> Aucun bon de commande disponible.
+        </div>
+    {% endif %}
+
+    <!-- Boutons actions -->
+    <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+        <a href="{% url 'gestion_terrasse:commande_create' %}" class="btn btn-success px-4">
+            ➕ Nouvelle commande
+        </a>
+        <a href="{% url 'gestion_terrasse:commande_list' %}" class="btn btn-secondary px-4">
+            ↩️ Retour à la liste
+        </a>
+    </div>
+
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    .text-primary.text-uppercase {
+        font-weight: 600;
+    }
+
+    /* Responsive mobile */
+    @media (max-width: 576px) {
+        table {
+            font-size: 0.9rem;
+        }
+        .d-flex.flex-md-row {
+            flex-direction: column !important;
+        }
+        .d-flex.flex-md-row a {
+            width: 100%;
+        }
+    }
+</style>
+
+{% endblock %}

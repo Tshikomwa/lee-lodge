@@ -1,0 +1,298 @@
+{% extends 'users/base.html' %}
+{% block content %}
+
+<style>
+/* ================= VARIABLES ================= */
+:root {
+    --primary: #003366;
+    --primary-light: #3d5a80;
+    --secondary: #98c1d9;
+    --accent: #ee6c4d;
+    --light: #e0fbfc;
+    --dark: #293241;
+    --success: #2a9d8f;
+    --warning: #e9c46a;
+    --danger: #e76f51;
+    --gray-light: #f8f9fa;
+    --gray: #6c757d;
+    --white: #ffffff;
+}
+
+/* ================= LAYOUT ================= */
+.edit-container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.edit-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 15px 35px rgba(0,0,0,.1);
+    border-top: 4px solid var(--accent);
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 30px;
+}
+
+/* ================= USER HEADER ================= */
+.user-header {
+    display: flex;
+    gap: 20px;
+    background: var(--light);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.user-avatar-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-info h3 {
+    margin: 0;
+    color: var(--primary);
+}
+
+.user-info p {
+    margin: 5px 0;
+    color: var(--gray);
+}
+
+/* ================= FORM ================= */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--primary);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 2px solid var(--gray-light);
+    font-size: 1rem;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    border-color: var(--primary);
+    outline: none;
+    background: var(--light);
+}
+
+.form-errors {
+    color: var(--danger);
+    font-size: .85rem;
+    margin-top: 4px;
+}
+
+/* ================= BUTTONS ================= */
+.action-buttons {
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.btn-update {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 14px 30px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-cancel {
+    background: var(--gray-light);
+    color: var(--dark);
+    padding: 14px 30px;
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+.btn-reset-password {
+    background: var(--warning);
+    padding: 14px 25px;
+    border-radius: 12px;
+    color: var(--dark);
+    text-decoration: none;
+}
+
+/* ================= LANG ================= */
+.language-selector {
+    text-align: right;
+    margin-bottom: 15px;
+}
+
+.lang-btn {
+    padding: 6px 15px;
+    border-radius: 50px;
+    border: none;
+    background: var(--gray-light);
+    cursor: pointer;
+}
+
+.lang-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:768px){
+    .form-grid { grid-template-columns: 1fr; }
+    .user-header { flex-direction: column; text-align: center; }
+}
+</style>
+
+<div class="container mb-5">
+
+    <!-- LANG -->
+    <div class="language-selector">
+        <button class="lang-btn active" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+    </div>
+
+    <h1 class="page-title" data-fr="Modifier l'utilisateur"
+        data-en="Edit User"
+        data-zh="编辑用户">
+        Modifier l'utilisateur
+    </h1>
+
+    <div class="edit-container">
+        <div class="edit-card">
+
+            <!-- USER HEADER -->
+            <div class="user-header">
+                <div class="user-avatar-large">
+                    {{ form.instance.prenom|first|upper }}{{ form.instance.nom|first|upper }}
+                </div>
+                <div class="user-info">
+                    <h3>{{ form.instance.prenom }} {{ form.instance.nom }}</h3>
+                    <p>{{ form.instance.email }} • {{ form.instance.get_role_display }}</p>
+                </div>
+            </div>
+
+            <!-- FORM -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label class="form-label">Nom</label>
+                        {{ form.nom }}
+                        {{ form.nom.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Prénom</label>
+                        {{ form.prenom }}
+                        {{ form.prenom.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Post-nom</label>
+                        {{ form.post_nom }}
+                        {{ form.post_nom.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Rôle</label>
+                        {{ form.role }}
+                        {{ form.role.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Genre</label>
+                        {{ form.genre }}
+                        {{ form.genre.errors }}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">Téléphone</label>
+                        {{ form.telephone }}
+                        {{ form.telephone.errors }}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">Notes</label>
+                        {{ form.notes }}
+                        {{ form.notes.errors }}
+                    </div>
+
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn-update">
+                        <i class="fas fa-save"></i> Mettre à jour
+                    </button>
+
+                    <a href="{% url 'users:user_list' %}" class="btn-cancel">
+                        <i class="fas fa-arrow-left"></i> Annuler
+                    </a>
+
+                    <a href="{% url 'users:password_reset' %}" class="btn-reset-password">
+                        <i class="fas fa-key"></i> Réinitialiser mot de passe
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const lang = btn.dataset.lang;
+        document.querySelectorAll('[data-fr]').forEach(el=>{
+            if(el.dataset[lang]) el.textContent = el.dataset[lang];
+        });
+    });
+});
+</script>
+
+{% endblock %}

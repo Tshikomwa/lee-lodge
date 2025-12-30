@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📋 Détails de la Vente</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <strong>Date :</strong> {{ vente.date|date:"d/m/Y H:i" }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Produit :</strong>
+                    <span class="text-uppercase text-primary fw-semibold">{{ vente.produit.produit }}</span>
+                </li>
+                <li class="list-group-item">
+                    <strong>Quantité :</strong> {{ vente.quantite }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Catégorie :</strong> {{ vente.categorie }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Prix total :</strong> {{ vente.prix }} FC
+                </li>
+            </ul>
+
+            <a href="{% url 'gestion_terrasse:vente_list' %}" class="btn btn-secondary mt-4">
+                ↩️ Retour
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    .text-primary.text-uppercase {
+        font-weight: 600;
+    }
+
+    @media (max-width: 576px) {
+        .btn {
+            width: 100%;
+        }
+        .list-group-item {
+            font-size: 0.95rem;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+

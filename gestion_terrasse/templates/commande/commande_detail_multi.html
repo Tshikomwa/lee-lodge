@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="mb-4"><i class="fas fa-file-lines"></i> Liste des Bons de Commande</h2>
+
+    {% if commandes %}
+        <h4 class="mt-4 text-primary">
+            📦 Bon de commande - Ticket : {{ commandes.0.ticket_id }}
+        </h4>
+
+        <!-- INFO UTILISATEUR / PROFIL -->
+
+        <div class="mb-3 p-2 border rounded bg-light">
+            {% if commandes.0.user %}
+                <strong>Utilisateur :</strong> {{ commandes.0.user.email }}<br>
+                <small>Rôle : {{ commandes.0.user.get_role_display }}</small>
+            {% elif commandes.0.profile %}
+                <strong>Profil :</strong> {{ commandes.0.profile.nom }}
+                <small>Numéro : {{ commandes.0.profile.phone_number }}</small>
+            {% else %}
+                <strong>Utilisateur / Profil :</strong> -
+            {% endif %}
+        </div>
+
+
+
+
+        <!-- BOUTON PDF -->
+        <div class="mb-3">
+            <a href="{% url 'gestion_terrasse:commande_pdf' commandes.0.ticket_id %}" target="_blank" class="btn btn-primary">
+                🖨 Télécharger la commande à Imprimer PDF
+            </a>
+        </div>
+
+        <!-- TABLEAU DES COMMANDES -->
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered shadow-sm mb-4">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Produit</th>
+                        <th class="text-center">Quantité</th>
+                        <th>Remarque</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in commandes %}
+                    <tr>
+                        <td class="text-uppercase text-primary fw-semibold">
+                            {{ c.produit.produit }}
+                        </td>
+                        <td class="text-center">{{ c.quantite }}</td>
+                        <td>{{ c.remarque|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle"></i> Aucun bon de commande disponible.
+        </div>
+    {% endif %}
+
+
+    <!-- ACTIONS -->
+    <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+        <a href="{% url 'gestion_terrasse:commande_create' %}" class="btn btn-success px-4">
+            ➕ Nouvelle commande
+        </a>
+        <a href="{% url 'gestion_terrasse:commande_list' %}" class="btn btn-secondary px-4">
+            ↩️ Retour à la liste
+        </a>
+    </div>
+
+</div>
+{% endblock %}

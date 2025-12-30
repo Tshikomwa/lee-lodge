@@ -1,0 +1,30 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+<div class="delete-page">
+
+    <h2 class="page-title text-danger">🗑️ Supprimer la réservation</h2>
+
+    <div class="card delete-card">
+        <div class="card-body text-center">
+            <p class="mb-4">
+                Voulez-vous vraiment supprimer la réservation de
+                <strong>{{ reservation.client }}</strong>
+                pour la chambre
+                <strong>#{{ reservation.chambre.numero }}</strong> ?
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger px-4">
+                    Oui, supprimer
+                </button>
+                <a href="{% url 'gestion_hotel:liste_reservations' %}" class="btn btn-secondary px-4">
+                    Annuler
+                </a>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

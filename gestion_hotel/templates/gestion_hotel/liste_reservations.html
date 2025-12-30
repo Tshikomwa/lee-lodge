@@ -1,0 +1,144 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+
+<div class="reservations-page">
+
+    <!-- TITRE -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h2 class="page-title">📅 Liste des réservations</h2>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table class="table reservations-table align-middle">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Chambre</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for reservation in reservations %}
+                <tr>
+                    <td><strong>{{ reservation.nom_client }}</strong></td>
+                    <td>#{{ reservation.chambre.numero }}</td>
+                    <td>{{ reservation.date_entree|date:"d/m/Y" }}</td>
+                    <td>{{ reservation.date_sortie|date:"d/m/Y" }}</td>
+                    <td class="text-center action-btns">
+                        <a href="{% url 'gestion_hotel:reservation_detail' reservation.id %}" class="btn btn-sm btn-outline-info">
+                            👁️
+                        </a>
+                        <a href="{% url 'gestion_hotel:reservation_edit' reservation.id %}" class="btn btn-sm btn-outline-warning">
+                            ✏️
+                        </a>
+                        <a href="{% url 'gestion_hotel:reservation_delete' reservation.id %}" class="btn btn-sm btn-outline-danger">
+                            🗑️
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        Aucune réservation enregistrée
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- STYLES SPÉCIFIQUES -->
+<style>
+/* PAGE */
+.reservations-page {
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+/* TITRE */
+.page-title {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* TABLE */
+.reservations-table {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.reservations-table thead {
+    background: linear-gradient(to right, var(--primary), #004080);
+    color: white;
+}
+
+.reservations-table th {
+    padding: 14px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.reservations-table td {
+    padding: 14px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.reservations-table tbody tr:hover {
+    background: rgba(0, 51, 102, 0.05);
+}
+
+/* STATUS */
+.status {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status.active {
+    background: #e6f4ea;
+    color: #1e7e34;
+}
+
+.status.cancelled {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+/* ACTIONS */
+.action-btns a {
+    margin: 2px;
+    border-radius: 8px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 1.4rem;
+    }
+
+    .action-btns a {
+        display: inline-block;
+        margin-bottom: 4px;
+    }
+}
+
+@media (max-width: 576px) {
+    .reservations-table th,
+    .reservations-table td {
+        font-size: 0.85rem;
+        padding: 10px;
+    }
+}
+</style>
+
+{% endblock %}

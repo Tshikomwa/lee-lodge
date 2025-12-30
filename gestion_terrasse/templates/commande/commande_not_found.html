@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm text-center">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">⚠️ Commande Introuvable</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">
+                La commande que vous recherchez n'existe pas ou a été supprimée.
+            </p>
+            <a href="{% url 'gestion_terrasse:commande_list' %}" class="btn btn-primary px-4">
+                ↩️ Retour à la liste des commandes
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    .card {
+        max-width: 500px;
+        margin: auto;
+    }
+
+    @media (max-width: 576px) {
+        .btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+    }
+</style>
+{% endblock %}

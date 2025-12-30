@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <h2 class="fw-bold text-dark">💰 Liste des Ventes</h2>
+        <a href="{% url 'gestion_terrasse:vente_create' %}" class="btn btn-success shadow-sm">
+            ➕ Nouvelle Vente
+        </a>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- EXPORTS PAR PERIODE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">
+            📤 Export des ventes
+        </div>
+
+        <div class="card-body d-flex flex-wrap gap-3">
+
+            <!-- JOURNALIER -->
+            <div class="export-box">
+                <span class="fw-semibold">Vente journalière</span>
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'gestion_terrasse:export_ventes_excel' 'journalier' %}"
+                       class="btn btn-outline-success" title="Excel">
+                        📊
+                    </a>
+                    <a href="{% url 'gestion_terrasse:export_ventes_pdf' 'journalier' %}"
+                       class="btn btn-outline-danger" title="PDF">
+                        📄
+                    </a>
+                </div>
+            </div>
+
+            <!-- MENSUEL -->
+            <div class="export-box">
+                <span class="fw-semibold">Vente mensuelle</span>
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'gestion_terrasse:export_ventes_excel' 'mensuel' %}"
+                       class="btn btn-outline-success" title="Excel">
+                        📊
+                    </a>
+                    <a href="{% url 'gestion_terrasse:export_ventes_pdf' 'mensuel' %}"
+                       class="btn btn-outline-danger" title="PDF">
+                        📄
+                    </a>
+                </div>
+            </div>
+
+            <!-- ANNUEL -->
+            <div class="export-box">
+                <span class="fw-semibold">Vente annuelle</span>
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'gestion_terrasse:export_ventes_excel' 'annuel' %}"
+                       class="btn btn-outline-success" title="Excel">
+                        📊
+                    </a>
+                    <a href="{% url 'gestion_terrasse:export_ventes_pdf' 'annuel' %}"
+                       class="btn btn-outline-danger" title="PDF">
+                        📄
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm">
+        <div class="table-responsive table-wrapper">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark sticky-top">
+                    <tr>
+                        <th>Date</th>
+                        <th>Produit</th>
+                        <th class="text-center">Qté</th>
+                        <th>Catégorie</th>
+                        {% if user.role in "Gestionnaire_principal,Administrateur_IT" %}
+                        <th class="text-center">Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vente in ventes %}
+                    <tr>
+                        <td>{{ vente.date|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-semibold text-primary text-uppercase">
+                            {{ vente.produit.produit }}
+                        </td>
+                        <td class="text-center fw-bold">{{ vente.quantite }}</td>
+                        <td>
+                            <span class="badge bg-info text-dark">
+                                {{ vente.categorie }}
+                            </span>
+                        </td>
+                        {% if user.role in "Gestionnaire_principal,Administrateur_IT" %}
+                        <!-- ACTIONS ICONES -->
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{% url 'gestion_terrasse:vente_detail' vente.pk %}"
+                                   class="btn btn-outline-primary btn-icon"
+                                   title="Détails">
+                                    👁
+                                </a>
+
+                                <form action="{% url 'gestion_terrasse:vente_delete' vente.pk %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-icon"
+                                            title="Supprimer"
+                                            onclick="return confirm('Confirmer la suppression ?');">
+                                        🗑
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Aucune vente trouvée
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================== STYLES ================== -->
+<style>
+    /* Table scroll */
+    .table-wrapper {
+        max-height: 70vh;
+        overflow-y: auto;
+        overflow-x: auto;
+    }
+
+    thead th {
+        white-space: nowrap;
+    }
+
+    /* Boutons icônes actions */
+    .btn-icon {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    /* Export box */
+    .export-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8f9fa;
+        padding: 8px 12px;
+        border-radius: 6px;
+    }
+
+    /* Mobile */
+    @media (max-width: 576px) {
+        table {
+            font-size: 0.85rem;
+        }
+
+        .export-box {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+

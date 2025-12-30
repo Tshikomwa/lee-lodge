@@ -1,0 +1,114 @@
+{% extends 'gestion_hotel/base.html' %}
+
+{% block content %}
+<div class="container my-4">
+
+    <h2 class="mb-4">🧾 Facture</h2>
+
+    <!-- INFOS CLIENT & LOCATION -->
+    <div class="card p-4 shadow-sm mb-4">
+        <p><strong>Client :</strong> {{ facture.location.nom_client }}</p>
+        <p><strong>Chambre :</strong> {{ facture.location.chambre.numero }}</p>
+        <p><strong>Type de location :</strong> {{ facture.location.get_type_location_display }}</p>
+
+        <p><strong>Date d’entrée :</strong> {{ facture.location.date_entree }}</p>
+        <p>
+            <strong>Date de sortie :</strong>
+            {% if facture.location.date_sortie %}
+                {{ facture.location.date_sortie }}
+            {% else %}
+                —
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- DETAILS DE CALCUL -->
+    <div class="card p-4 shadow-sm mb-4">
+        <h5 class="mb-3">📊 Détails du calcul</h5>
+
+        {% if facture.location.type_location == 'pause' %}
+            <p><strong>Type :</strong> Pause</p>
+            <p><strong>Durée :</strong> 1 jour</p>
+            <p><strong>Prix pause :</strong> {{ facture.location.chambre.prix_pause }} $</p>
+            <p><strong>Remise :</strong> {{ facture.location.remise }} $</p>
+
+            <hr>
+            <p class="fw-bold">
+                Total = {{ facture.location.chambre.prix_pause }} − {{ facture.location.remise }}
+            </p>
+
+        {% else %}
+            <p><strong>Nombre de jours :</strong> {{ facture.location.nombre_jours }}</p>
+            <p><strong>Prix par jour :</strong> {{ facture.location.chambre.prix_24h }} $</p>
+            <p><strong>Remise :</strong> {{ facture.location.remise }} $</p>
+
+            <hr>
+            <p class="fw-bold">
+                Total =
+                {{ facture.location.chambre.prix_24h }} ×
+                {{ facture.location.nombre_jours }}
+                − {{ facture.location.remise }}
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- TOTAL -->
+    <div class="card p-4 shadow-sm mb-4 text-center" style="background: #f9f9f9;">
+        <h3 class="text-success">
+            💰 Montant à payer : {{ facture.montant }} $
+        </h3>
+    </div>
+    <a href="{% url 'gestion_hotel:facture_pdf' facture.id %}"
+    class="btn btn-danger"
+    target="_blank">
+        🧾 Générer la Facture
+    </a>
+
+
+
+
+    <a href="{% url 'gestion_hotel:liste_chambres' %}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left"></i> Retour aux chambres
+    </a>
+
+</div>
+
+<style>
+.card {
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    background: #fff;
+}
+
+h2 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+h3 {
+    font-weight: 700;
+}
+
+h5 {
+    font-weight: 600;
+}
+
+.btn-outline-primary {
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 500;
+    transition: background 0.3s, color 0.3s, transform 0.2s;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+p {
+    font-size: 0.95rem;
+    margin-bottom: 0.6rem;
+}
+</style>
+{% endblock %}

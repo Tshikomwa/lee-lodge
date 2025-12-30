@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message - Hôtel Luxe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-light: #3d5a80;
+            --secondary: #98c1d9;
+            --accent: #ee6c4d;
+            --light: #e0fbfc;
+            --dark: #293241;
+            --success: #2a9d8f;
+            --warning: #e9c46a;
+            --danger: #e76f51;
+            --gray-light: #f8f9fa;
+            --gray: #6c757d;
+            --white: #ffffff;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .message-container {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 40px;
+            margin-top: 30px;
+        }
+
+        .page-title {
+            font-size: 2.2rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+        }
+        .page-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .message-header {
+            background: linear-gradient(135deg, var(--light) 0%, var(--white) 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .message-subject {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .message-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meta-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 51, 102, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .meta-content strong {
+            color: var(--primary);
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .meta-content span {
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        .message-content {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(0,0,0,0.05);
+            line-height: 1.7;
+            color: var(--dark);
+            font-size: 1.05rem;
+            white-space: pre-wrap;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--secondary), transparent);
+            margin: 35px 0;
+            border: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 51, 102, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 51, 102, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-light);
+            color: var(--dark);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            color: var(--dark);
+        }
+
+        /* Language Selector */
+        .language-selector {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+        .lang-btn {
+            background: var(--gray-light);
+            border: none;
+            padding: 8px 20px;
+            margin: 0 5px;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .lang-btn:hover:not(.active) {
+            background: var(--secondary);
+        }
+
+        /* Header */
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .message-container {
+                padding: 25px;
+            }
+            
+            .message-meta {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .language-selector {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mb-5">
+        <div class="language-selector">
+            <button class="lang-btn active" data-lang="fr">Français</button>
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+
+        <h1 class="page-title" data-fr="Détail du message" data-en="Message Details" data-zh="消息详情">
+            Détail du message
+        </h1>
+
+        <div class="message-container">
+            <!-- En-tête du message -->
+            <div class="message-header">
+                <div class="message-subject">{{ msg.sujet }}</div>
+                
+                <div class="message-meta">
+                    <div class="meta-item">
+                        <div class="meta-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="meta-content">
+                            <strong data-fr="De" data-en="From" data-zh="发件人">De</strong>
+                            <span>{{ msg.nom }} ({{ msg.email }})</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meta-item">
+                        <div class="meta-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="meta-content">
+                            <strong data-fr="Envoyé le" data-en="Sent on" data-zh="发送时间">Envoyé le</strong>
+                            <span>{{ msg.date }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenu du message -->
+            <div class="message-content">
+                {{ msg.contenu }}
+            </div>
+
+            <hr class="divider">
+
+            <!-- Actions -->
+            <div class="action-buttons">
+                <a href="{% url 'site_web:repondre_message' msg.id %}" class="btn btn-primary" data-fr="📧 Répondre" data-en="📧 Reply" data-zh="📧 回复">
+                    📧 Répondre
+                </a>
+                
+                <a href="{% url 'site_web:liste_messages' %}" class="btn btn-secondary" data-fr="⬅️ Retour aux messages" data-en="⬅️ Back to messages" data-zh="⬅️ 返回消息列表">
+                    <i class="fas fa-arrow-left"></i>
+                    <span data-fr="Retour aux messages" data-en="Back to messages" data-zh="返回消息列表">Retour aux messages</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const langButtons = document.querySelectorAll('.lang-btn');
+            
+            langButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    langButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Get selected language
+                    const selectedLang = this.getAttribute('data-lang');
+                    
+                    // Update all elements with data attributes
+                    document.querySelectorAll('[data-fr]').forEach(element => {
+                        if (element.getAttribute(`data-${selectedLang}`)) {
+                            element.textContent = element.getAttribute(`data-${selectedLang}`);
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
